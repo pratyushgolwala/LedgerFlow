@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: int_invoice_reconciliation
+    description: "Reconciles invoices against settled payments and approved credit notes to compute open_balance, days_overdue, and aging_bucket."
+    columns:
+      - name: invoice_id
+        data_tests:
+          - unique
+          - not_null
+      - name: open_balance
+        data_tests:
+          - not_null
+      - name: aging_bucket
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["void", "paid", "current", "0-30", "31-60", "61-90", "90+"]

@@ -1,0 +1,28 @@
+name: "ledgerflow"
+version: "1.0.0"
+
+profile: "ledgerflow"
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+test-paths: ["tests"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+vars:
+  as_of_date: "2026-11-25"
+
+models:
+  ledgerflow:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: ephemeral
+    marts:
+      +schema: marts
+      +materialized: table

@@ -1,0 +1,20 @@
+version: 2
+
+sources:
+  - name: raw
+    description: "Raw messy B2B wholesale ERP tables landed by ingestion/load_raw.py."
+    schema: raw
+    loaded_at_field: _loaded_at
+    tables:
+      - name: brokers
+        description: "Raw sales brokers and commission rates."
+      - name: products
+        description: "Raw wholesale SKU catalog."
+      - name: customers
+        description: "Raw wholesale buyer accounts with credit limits and risk tiers."
+      - name: invoices
+        description: "Raw B2B wholesale invoices."
+      - name: payments
+        description: "Raw invoice payment logs (including nested metadata JSONB)."
+      - name: credit_notes
+        description: "Raw invoice credit adjustments and returns."

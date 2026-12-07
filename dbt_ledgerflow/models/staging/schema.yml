@@ -1,0 +1,163 @@
+version: 2
+
+models:
+  - name: stg_brokers
+    description: "Cleaned and deduplicated sales brokers."
+    columns:
+      - name: broker_id
+        data_tests:
+          - unique
+          - not_null
+      - name: region
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["North", "South", "West", "East"]
+      - name: commission_rate
+        data_tests:
+          - not_null
+      - name: is_active
+        data_tests:
+          - not_null
+
+  - name: stg_products
+    description: "Cleaned and deduplicated wholesale SKUs."
+    columns:
+      - name: product_id
+        data_tests:
+          - unique
+          - not_null
+      - name: sku
+        data_tests:
+          - unique
+          - not_null
+      - name: base_unit_price
+        data_tests:
+          - not_null
+
+  - name: stg_customers
+    description: "Cleaned and deduplicated wholesale buyer accounts."
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+      - name: default_broker_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_brokers')
+                field: broker_id
+      - name: risk_tier
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["low", "medium", "high"]
+      - name: payment_terms_days
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [30, 45, 60]
+              config:
+                quote: false
+
+  - name: stg_invoices
+    description: "Cleaned and deduplicated B2B wholesale invoices."
+    columns:
+      - name: invoice_id
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+      - name: broker_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_brokers')
+                field: broker_id
+      - name: product_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_id
+      - name: invoice_amount
+        data_tests:
+          - not_null
+      - name: erp_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["issued", "partially_paid", "paid", "overdue", "void"]
+
+  - name: stg_payments
+    description: "Cleaned and deduplicated payment events with flattened JSON metadata."
+    columns:
+      - name: payment_id
+        data_tests:
+          - unique
+          - not_null
+      - name: invoice_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_invoices')
+                field: invoice_id
+      - name: customer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+      - name: payment_method
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["ach", "wire", "neft", "rtgs", "check"]
+      - name: payment_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["settled", "pending", "failed"]
+
+  - name: stg_credit_notes
+    description: "Cleaned and deduplicated invoice credit adjustments."
+    columns:
+      - name: credit_note_id
+        data_tests:
+          - unique
+          - not_null
+      - name: invoice_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_invoices')
+                field: invoice_id
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+      - name: credit_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["approved", "pending", "cancelled"]

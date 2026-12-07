@@ -1,0 +1,115 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: "Current customer master dimension sourced from active SCD Type 2 snapshot records."
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+      - name: default_broker_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_brokers')
+                field: broker_id
+      - name: credit_limit
+        data_tests:
+          - not_null
+      - name: risk_tier
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["low", "medium", "high"]
+
+  - name: dim_brokers
+    description: "Current sales broker dimension sourced from active SCD Type 2 snapshot records."
+    columns:
+      - name: broker_id
+        data_tests:
+          - unique
+          - not_null
+      - name: commission_rate
+        data_tests:
+          - not_null
+
+  - name: dim_products
+    description: "Wholesale SKU product dimension."
+    columns:
+      - name: product_id
+        data_tests:
+          - unique
+          - not_null
+      - name: sku
+        data_tests:
+          - unique
+          - not_null
+
+  - name: fct_invoices
+    description: "Incremental invoice-level fact table reconciled with settled payments and approved credit notes."
+    columns:
+      - name: invoice_id
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: broker_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_brokers')
+                field: broker_id
+      - name: product_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
+      - name: open_balance
+        data_tests:
+          - not_null
+      - name: aging_bucket
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["void", "paid", "current", "0-30", "31-60", "61-90", "90+"]
+      - name: last_activity_at
+        data_tests:
+          - not_null
+
+  - name: fct_receivables_aging
+    description: "Aggregated accounts receivable aging summary by customer, broker, and aging bucket."
+    columns:
+      - name: aging_sk
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: broker_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_brokers')
+                field: broker_id
+      - name: aging_bucket
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["paid", "current", "0-30", "31-60", "61-90", "90+"]

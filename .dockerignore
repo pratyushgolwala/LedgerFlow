@@ -1,0 +1,16 @@
+.git/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/
+logs/
+dbt_ledgerflow/target/
+dbt_ledgerflow/dbt_packages/
+dbt_ledgerflow/logs/
+dbt_ledgerflow/.user.yml
+frontend/node_modules/
+frontend/dist/
+.DS_Store
+.env
